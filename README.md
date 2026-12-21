@@ -4,23 +4,40 @@
 
 <h1 align="center">ClickIQ</h1>
 
-<p align="center"><strong>Describe a task. Preview the steps. Choose how much control to give.</strong></p>
+<p align="center"><strong>Ask ClickIQ to point out a button, preview a task or operate an app.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/nikrai007/clickiq/actions/workflows/ci.yml"><img src="https://github.com/nikrai007/clickiq/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous integration on main"></a>
+  <br>
+  <strong>0.1.0 · Development preview</strong> · <a href="LICENSE">MIT</a>
+</p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#choose-a-mode">Modes</a> ·
+  <a href="#command-line">CLI</a> ·
   <a href="#connect-a-model">Models</a> ·
+  <a href="#make-it-yours">Personalization</a> ·
   <a href="#privacy-and-permissions">Privacy</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#faq">FAQ</a>
 </p>
 
-ClickIQ is an open-source desktop assistant for tasks you can describe in words. Type a request or use push-to-talk. You can review a proposed action, ask ClickIQ to point out a control, or let it interact with an app. Start with the scripted demo to explore the interface without an API key.
-
-**Version 0.1.0 · Development preview · [MIT](LICENSE)**
+ClickIQ is an open-source desktop assistant you control by typing or talking. Imagine you need to export a document from an unfamiliar app. Ask **“Where is Export?”** in Guide mode and follow the pointer. Want to see the whole sequence first? Switch to Dry run and ask **“How would you export this document as a PDF?”**
 
 <p align="center">
-  <img src="app/images/screenshots/setup.png" width="720" alt="ClickIQ on macOS showing the provider picker and Demo model during setup">
+  <a href="app/images/screenshots/setup.png"><img src="app/images/screenshots/setup.png" width="720" alt="ClickIQ setup on macOS with the Demo model selected and provider options visible"></a>
+  <br>
+  <em>First launch on macOS. Choose Demo model to explore without an API key.</em>
 </p>
+
+| I want to… | Start here |
+| --- | --- |
+| Try ClickIQ without granting control | [Run the scripted demo](#try-the-terminal-demo) |
+| Use voice or follow the on-screen pointer | [Set up the Mac app](#build-the-mac-app) |
+| Try the Windows or Linux preview | [Build a desktop client](#windows-and-linux) |
+| Connect a local server or team gateway | [Add a custom provider](#bring-your-own-endpoint) |
+| Understand what reaches a provider | [Review data and permissions](#privacy-and-permissions) |
+| Contribute a change | [Explore the architecture](#how-it-works) · [Run checks](#development) |
 
 ## Platform support
 
@@ -79,6 +96,27 @@ See the [client guide](clients/README.md) and [Windows instructions](clients/win
 
 Start with a non-sensitive app. **Press Escape twice to stop a task on macOS.** Verify the target and the proposed action before allowing changes. A model can misunderstand an instruction or select the wrong control.
 
+## Command line
+
+After `make brain-only`, run these commands from the repository root. They use the same Python environment as `make demo`.
+
+```sh
+# Inspect the available commands and run options
+.venv/bin/python -m clickiq.cli --help
+.venv/bin/python -m clickiq.cli run --help
+
+# Check permissions and provider configuration
+.venv/bin/python -m clickiq.cli doctor
+
+# Reproduce the scripted demo with the input policy made explicit
+.venv/bin/python -m clickiq.cli run --provider fake:demo --decider local --dry-run --text "show me a dry run"
+```
+
+The CLI defaults to `--dry-run`. Use `--max-turns` to bound a session. The `--live` flag enables real mouse and keyboard input. Only enable it after checking the target window and the plan.
+
+> [!NOTE]
+> `doctor --ping` sends a test request to each provider with a configured key. Use plain `doctor` first when troubleshooting credentials.
+
 ## Connect a model
 
 Open **Settings → Models** on macOS. Built-in choices include OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek and Ollama. For screen tasks, select a model that accepts images.
@@ -98,11 +136,12 @@ Include the API version path if the server expects it. ClickIQ adds the endpoint
 
 ## Make it yours
 
-On macOS, open **Settings → Personalization**.
+On macOS, right-click the menu bar hand and open **Settings → Personalization**.
 
 - **Customize Pointer** offers Glass, Matte, Solid and Outline with presets, a custom colour and adjustable size. The default is Glass with Iris.
 - **Customize Theme** offers Frosted Iris, Neon Aurora and Midnight Crystal. The default is Frosted Iris with Georgia. Light and dark appearance follow macOS.
-- **General** controls the Dock, menu bar, background behaviour and opening at login. One icon stays accessible. The activity indicator can appear while the microphone or a task is active.
+
+**Settings → General** controls the Dock, menu bar, background behaviour and opening at login. One icon stays accessible. The activity indicator can appear while the microphone or a task is active.
 
 ## Privacy and permissions
 
@@ -120,7 +159,21 @@ Dry run prevents input from being posted. A hosted planner can still receive dat
 
 ## How it works
 
-The client captures the selected context and sends a request to the service. The planner returns actions. ClickIQ checks each proposed action against the selected mode and applicable safeguards before execution. The client reports the result for the next step.
+```mermaid
+flowchart LR
+    A[Desktop client] -->|Task and context| B[Local service]
+    B -->|Request| C[Selected model]
+    C -->|Proposed step| B
+    B --> D{Mode and safety checks}
+    D -->|Preview or guide| E[Show the user]
+    D -->|Allowed action| F[Desktop input]
+    D -->|Blocked| G[Stop or ask]
+    F -->|Result| A
+```
+
+The desktop client and local service share a [WebSocket protocol](protocol/README.md). The client supplies the selected context and reports the result of each action. The planner can use that feedback to decide the next step. For the exact events and payloads, see the [versioned JSON schema](protocol/clickiq-protocol.v1.json).
+
+### Repository map
 
 | Directory | Responsibility |
 | --- | --- |
@@ -142,7 +195,37 @@ make test-clients
 
 Run Swift checks on a Mac and install Rust for client tests. See the [Makefile](Makefile) for platform-specific targets. Historical benchmark fixtures support regression work. They are not performance guarantees for this preview.
 
-### Troubleshooting
+## FAQ
+
+<details>
+<summary><strong>Can I try ClickIQ without a subscription?</strong></summary>
+
+Yes. Run `make demo` or choose **Demo model** during Mac setup. The demo follows a script. To interpret your own requests, connect a model such as a compatible local model through Ollama.
+
+</details>
+
+<details>
+<summary><strong>Does Dry run keep everything on my computer?</strong></summary>
+
+Dry run controls whether ClickIQ sends input to apps. Your choice of planner, safety checker and voice service determines where data goes. Review all three before opening sensitive content.
+
+</details>
+
+<details>
+<summary><strong>Can I use a gateway that does not list its models?</strong></summary>
+
+Enter the model ID manually in the custom provider profile. Check that the gateway accepts the selected API format and supports images for screen tasks. Model discovery and inference are separate requests.
+
+</details>
+
+<details>
+<summary><strong>How do I stop a task on macOS?</strong></summary>
+
+Press **Escape twice**. Check the target app for changes already made before retrying in Dry run.
+
+</details>
+
+## Troubleshooting
 
 - **No Dock icon** — The Mac app starts in the menu bar. Reopen ClickIQ from Finder to bring up the command box.
 - **Model list unavailable** — Verify the URL and authentication format, then try a manual model ID.
@@ -153,4 +236,4 @@ Run Swift checks on a Mac and install Rust for client tests. See the [Makefile](
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before sending a change. Include the platform, steps to reproduce and tests you ran in [issues](https://github.com/nikrai007/clickiq/issues) and pull requests.
 
-Copyright © 2026 ClickIQ contributors. Distributed under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the original copyright and permission notice covering inherited code.
+Copyright © 2026 ClickIQ contributors. Distributed under the [MIT License](LICENSE). See [third-party notices](https://github.com/nikrai007/clickiq/blob/7f4506fb2d24c0a7053ef23356689ac54578156f/THIRD_PARTY_NOTICES.md) for the original copyright and permission notice covering inherited code.
