@@ -16,6 +16,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/nikrai007/clickiq/raw/refs/heads/main/app/images/promo/clickiq-promo.mp4">
+    <img src="app/images/promo/clickiq-preview.gif" width="840" alt="ClickIQ practice demo. The hand follows a voice request, types Jev into Directory, clicks Search and finds one match.">
+  </a>
+  <br>
+  <a href="https://github.com/nikrai007/clickiq/raw/refs/heads/main/app/images/promo/clickiq-promo.mp4"><strong>▶ Download the 25-second demo with sound</strong></a> · MP4 · 1080p · 5 MB
+</p>
+
+<p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#pointer-states">Pointer states</a> ·
   <a href="#quick-start">Quick start</a> ·
