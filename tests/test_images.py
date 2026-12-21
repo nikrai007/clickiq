@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_images():
     images = ROOT / "app/images"
-    links = re.findall(r'(?:src|srcset)="([^"]+)"', (ROOT / "README.md").read_text())
+    links = re.findall(r'(?:src|srcset)="([^"]+)"', (ROOT / "README.md").read_text(encoding="utf-8"))
     assert any(link.startswith("app/images/") for link in links)
     for path in links:
         if path.startswith("https://"):
@@ -34,14 +34,14 @@ def test_images():
             if path.suffix.lower() in extensions:
                 assert path.is_relative_to(images), f"Move {path} into app/images"
     for swift in (ROOT / "app/Sources").rglob("*.swift"):
-        assert not re.search(r'system(?:Name|Image):[^)\n]*"', swift.read_text()), swift
+        assert not re.search(r'system(?:Name|Image):[^)\n]*"', swift.read_text(encoding="utf-8")), swift
 
     for file, pattern in [
         ("clients/core/src/fakes.rs", r'include_bytes!\("([^"]+\.jpg)"\)'),
         ("clients/linux/packaging/build-appimage.sh", r'"\$ROOT/([^"]+\.svg)"'),
     ]:
         src = ROOT / file
-        path = re.search(pattern, src.read_text())[1]
+        path = re.search(pattern, src.read_text(encoding="utf-8"))[1]
         assert ((src.parent if file.endswith(".rs") else ROOT) / path).is_file(), path
 
 
