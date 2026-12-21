@@ -1,52 +1,57 @@
-# OS
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+runs/
+.scratch/
+.tools/
+clients/windows/packaging/out/
 .DS_Store
-Thumbs.db
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+*.sqlite
 
-# Editors
+.cache/
+.tmp/
+
+# Local workspaces, test output and credentials
+/reference/
+/testing/
+/releases/
+/website/
+.toolchain/
+.ruff_cache/
+.mypy_cache/
+node_modules/
 .idea/
 .vscode/
 *.swp
-
-# Secrets
-.env
-.env.*
-
-# Personal reference material — never committed
-reference/
-
-# Caches and local toolchains (stay in-repo)
-.cache/
-.tmp/
-.toolchain/
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Node
-node_modules/
-dist/
-
-# Dart / Flutter
-.dart_tool/
-build/
-*.iml
-
-# Runtime data
-logs/
-*.log
-*.sqlite
-
-# Release binaries live on GitHub Releases, not in Git.
-# Only release-notes.md and SHA256SUMS.txt are committed under releases/.
-releases/**/*.apk
-releases/**/*.aab
-releases/**/*.ipa
-releases/**/*.zip
-releases/**/*.dmg
-releases/**/*.msix
-releases/**/*.exe
+Thumbs.db
+*.sqlite3
+*.sqlite-*
+*.key
+*.pem
+*.p12
+*.pfx
+*.mobileprovision
+*.keychain-db
+*.dmg
+*.msi
+*.msix
+*.exe
+*.AppImage
+*.apk
+*.aab
+*.ipa
+*.zip
+*.app/
+*.xcresult/
+*.dSYM/
+*.profraw
+.coverage*
+htmlcov/

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "themes": {
+    "iris": ["Frosted Iris","6035B9","C8B4FF","7955D3","9273EE","F1EDFF","1E1933"],
+    "aurora": ["Neon Aurora","006C70","71F4DE","007B7F","8457EE","DFF8FA","0D2231"],
+    "crystal": ["Midnight Crystal","414E96","B4C9FF","5D66B3","7A94CB","E9EFF9","141E31"]
+  },
+  "fonts": {"georgia":"Georgia","system":"System","avenir":"Avenir Next","helvetica":"Helvetica Neue"},
+  "finishes": {"glass":"Glass","matte":"Matte","solid":"Solid","outline":"Outline"},
+  "palettes": {
+    "iris":["Iris","8F56D5"], "black":["Matte Black","202124"], "white":["Pure White","FFFFFF"],
+    "prism":["Prism","536DE4"], "midnight":["Midnight","172554"], "ocean":["Ocean","0891B2"],
+    "lavender":["Lavender","8B5CF6"], "emerald":["Emerald","10B981"], "custom":["Custom",null]
+  },
+  "sizeRange":[21,42],
+  "defaults":{"theme":"iris","font":"georgia","finish":"glass","palette":"iris","customRGB":"202124","size":28}
+}

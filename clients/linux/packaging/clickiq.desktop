@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=ClickIQ
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=clickiq
+Icon=clickiq
+Terminal=true
+Categories=Utility;
+Actions=Personalization;
+
+[Desktop Action Personalization]
+Name=Personalization
+Exec=clickiq --personalization
